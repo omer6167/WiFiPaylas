@@ -4,7 +4,7 @@ Windows bilgisayarındaki bir dosyayı aynı yerel ağdaki telefona, tablete vey
 
 **[Windows için indir · WiFiPaylas.exe](https://github.com/omer6167/WiFiPaylas/releases/latest/download/WiFiPaylas.exe)** &nbsp; · &nbsp; [Sürümler ve SHA-256](https://github.com/omer6167/WiFiPaylas/releases) &nbsp; · &nbsp; [Kullanım kılavuzu](KULLANIM.md)
 
-Uygulamayı ücretsiz indirip kullanabilirsin. Windows’ta .NET Framework 4.8 veya üzeriyle çalışır. Kurulum gerekmez. Alıcı cihazda tarayıcı yeterlidir.
+Wi-Fi Paylaş ücretsiz ve [MIT lisanslı](LICENSE) bir Windows uygulamasıdır. İndirmek için GitHub hesabı veya kurulum gerekmez. Gönderen bilgisayarda .NET Framework 4.8 veya üzeri, alıcı cihazda bir tarayıcı yeterlidir.
 
 ![Wi-Fi Paylaş ana penceresi, örnek ağ adresiyle](docs/uygulama.png)
 
@@ -50,3 +50,7 @@ Windows’ta PowerShell ile proje klasöründe çalıştır.
 .\Build.ps1 -Test
 .\Check.exe
 ```
+
+## Lisans
+
+[MIT lisansı](LICENSE) kapsamında uygulamayı kullanabilir, değiştirebilir ve ticari amaçlarla da dağıtabilirsin. Yazılımı veya önemli bölümlerini paylaşırken telif hakkı ve lisans bildirimlerini koru. [QRCoder’ın lisans bildirimi](LICENSE-QRCoder.txt) ayrıca geçerlidir.

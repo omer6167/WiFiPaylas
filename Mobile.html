@@ -1,0 +1,111 @@
+<!doctype html>
+<html lang="tr">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Wi-Fi Paylaş</title>
+<style>
+*{box-sizing:border-box}body{margin:0;background:#f2f5fa;color:#172943;font:16px/1.45 system-ui;padding:5vh 16px}
+main{margin:auto;max-width:430px;padding:24px;background:white;border:1px solid #dae3ef;border-radius:20px}
+h1{font-size:24px;margin:12px 0}small{color:#1853d3;font-weight:650}p,li{color:#536985;font-size:15px}
+ul{padding-left:20px;max-height:180px;overflow:auto;overflow-wrap:anywhere}
+button,label{display:block;text-align:center;width:100%;cursor:pointer;padding:14px;border-radius:10px;font:inherit;font-weight:650}
+button{border:0;background:#1853d3;color:white}button:disabled{background:#61718b;cursor:default}
+label{background:#f4f8ff;border:1px dashed #8dacee;color:#174dc3}input{position:absolute;width:1px;height:1px;opacity:0}
+input:focus+label{outline:2px solid #1853d3}input:disabled+label{opacity:.6;cursor:default}
+progress{width:100%;accent-color:#1853d3}#status{font-weight:600;margin:14px 0 0}#status.error{color:#aa2842}
+#next{text-align:center}img{width:84%;image-rendering:pixelated}strong{font:700 26px monospace;letter-spacing:3px;color:#164cba}
+#link{overflow-wrap:anywhere;user-select:all;font-size:14px}[hidden]{display:none}
+</style>
+<main>
+<small>Wi-Fi Paylaş · {mode}</small>
+<h1 id="title">{target}</h1>
+<section id="panel">
+<p>{hint}</p>
+<input id="files" type="file" multiple>
+<label for="files">Dosya seç</label>
+<p>En fazla 100 dosya · Toplam 4 GB</p>
+<ul id="list" hidden></ul>
+<button id="send" disabled>Gönder</button>
+</section>
+<progress max="100" value="0" hidden></progress>
+<p id="status" role="status"></p>
+<section id="next" hidden>
+<img alt="Alıcının okutacağı QR kod">
+<div>Alıcının PIN’i</div>
+<strong id="pin"></strong>
+<p id="link"></p>
+<p>Alıcı aynı Wi-Fi ağında olmalı. İndirme bitene kadar bilgisayardaki paylaşımı açık tut.</p>
+</section>
+</main>
+<script nonce="{nonce}">
+const get=id=>document.getElementById(id), files=get('files'), send=get('send'), bar=document.querySelector('progress');
+const key='{key}';
+function message(text,error=false){
+    get('status').textContent=text;
+    get('status').className=error?'error':'';
+}
+files.onchange=()=>{
+    const items=Array.from(files.files);
+    const total=items.reduce((sum,item)=>sum+item.size,0);
+    const list=get('list');
+    list.textContent='';
+    list.hidden=true;
+    send.disabled=true;
+    send.textContent='Gönder';
+    message('');
+    if(!items.length)return;
+    if(items.length>100||total>4294967296)return message('En fazla 100 dosya ve toplam 4 GB seçebilirsin.',true);
+    items.forEach(item=>{
+        const li=document.createElement('li');
+        li.textContent=item.name;
+        list.appendChild(li);
+    });
+    list.hidden=false;
+    send.textContent=items.length+' dosya gönder · '+(total>=1048576?(total/1048576).toFixed(1)+' MB':Math.ceil(total/1024)+' KB');
+    send.disabled=false;
+};
+send.onclick=()=>{
+    const items=Array.from(files.files);
+    const manifest=items.map(f=>f.size+':'+encodeURIComponent(f.name)).join('\n');
+    const body=new Blob([manifest,...items],{type:'application/octet-stream'});
+    const xhr=new XMLHttpRequest();
+    files.disabled=send.disabled=true;
+    bar.hidden=false;
+    bar.value=0;
+    message('Gönderiliyor · %0');
+    const fail=text=>{
+        message(text,true);
+        bar.hidden=true;
+        files.disabled=send.disabled=false;
+    };
+    xhr.upload.onprogress=e=>{
+        bar.value=Math.floor(100*e.loaded/body.size);
+        message(bar.value===100?'Bilgisayarın yanıtı bekleniyor…':'Gönderiliyor · %'+bar.value);
+    };
+    xhr.onerror=()=>fail('Bağlantı kesildi. Bilgisayardaki paylaşımı ve kaydedilen dosyaları kontrol et.');
+    xhr.onload=()=>{
+        if(xhr.status!==200){
+            fail(({409:'Bir aktarım zaten sürüyor.',422:'Dosya adını kontrol et. Kısayollar ve bazı sistem dosyaları kabul edilmez.',500:'Bilgisayardaki klasörü ve boş alanı kontrol et.'})[xhr.status]||'Paylaşımı yeniden açıp tekrar dene.');
+            return;
+        }
+        get('panel').hidden=bar.hidden=true;
+        if(xhr.responseText==='OK'){
+            get('title').textContent='Aktarım tamamlandı';
+            message(items.length+' dosya bilgisayara kaydedildi. Bu sayfayı kapatabilirsin.');
+            return;
+        }
+        const [link,pin,png]=xhr.responseText.split('\n');
+        get('title').textContent='Alıcıya göster';
+        message('Diğer telefon bu QR kodu okutup aşağıdaki PIN’i girsin.'+(items.length>1?' Dosyalar tek ZIP olarak inecek.':''));
+        document.querySelector('img').src='data:image/png;base64,'+png;
+        get('pin').textContent=pin.slice(0,3)+' '+pin.slice(3);
+        get('link').textContent=link;
+        get('next').hidden=false;
+    };
+    xhr.open('POST',location.pathname);
+    xhr.setRequestHeader('X-Manifest',manifest.length);
+    xhr.setRequestHeader('X-Transfer-Key',key);
+    xhr.send(body);
+};
+</script>
+</html>

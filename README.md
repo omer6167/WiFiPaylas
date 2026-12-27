@@ -1,21 +1,26 @@
 # Wi-Fi Paylaş
 
-Windows bilgisayarındaki bir dosyayı aynı yerel ağdaki telefona, tablete veya başka bir bilgisayara gönder. Alıcı QR kodu okutur, altı haneli PIN’i girer ve dosyayı tarayıcıdan indirir. Dosya doğrudan iki cihaz arasında aktarılır.
+Aynı yerel ağda bilgisayardan telefona, telefondan bilgisayara veya iki telefon arasında dosya aktar. Telefonda QR kodu okut ve altı haneli PIN’i gir. Telefona uygulama kurman gerekmez. **Üç seçenekte de Windows bilgisayar açık kalır.** Dosyalar buluta yüklenmez.
 
 **[Windows için indir · WiFiPaylas.exe](https://github.com/omer6167/WiFiPaylas/releases/latest/download/WiFiPaylas.exe)** &nbsp; · &nbsp; [Sürümler ve SHA-256](https://github.com/omer6167/WiFiPaylas/releases) &nbsp; · &nbsp; [Kullanım kılavuzu](KULLANIM.md)
 
-Wi-Fi Paylaş ücretsiz ve [MIT lisanslı](LICENSE) bir Windows uygulamasıdır. İndirmek için GitHub hesabı veya kurulum gerekmez. Gönderen bilgisayarda .NET Framework 4.8 veya üzeri, alıcı cihazda bir tarayıcı yeterlidir.
+Wi-Fi Paylaş ücretsiz ve [MIT lisanslı](LICENSE) bir Windows uygulamasıdır. İndirmek için GitHub hesabı veya kurulum gerekmez. Bilgisayarda .NET Framework 4.8 veya üzeri, telefonlarda güncel bir tarayıcı gerekir.
 
 ![Wi-Fi Paylaş ana penceresi, örnek ağ adresiyle](docs/uygulama.png)
 
 ## İlk paylaşım
 
-1. İki cihazı aynı yerel ağa bağla. Bilgisayarda `WiFiPaylas.exe` dosyasını aç.
-2. Bir dosyayı pencereye sürükle veya **Dosya seç** düğmesini kullan.
-3. Ağı, paylaşım modunu ve süreyi seç. **Paylaşımı aç** düğmesine bas.
-4. Alıcı QR kodu okutsun veya bağlantıyı açsın. PIN’i ayrı ilet. Doğru PIN’i ilk giren kişi **İndir** düğmesine bastığında indirme başlar.
+Cihazları aynı yerel ağa bağla ve Windows’ta **WiFiPaylas.exe** dosyasını aç. Aktarım yönünü seç, ağ ve süreyi kontrol edip **Paylaşımı aç** düğmesine bas.
 
-Gönderim tamamlandığında paylaşım kapanır. **Paylaşımı kapat** düğmesiyle de istediğin an durdurabilirsin. Zaman sınırı varsayılan olarak 15 dakikadır. Süre dolarsa devam eden aktarım da kesilir.
+| Yön | Nasıl kullanılır? |
+| --- | --- |
+| Bilgisayardan gönder | Dosyaları pencereye sürükle veya **Dosya seç** ile ekle. Telefonda QR kodu okut, PIN’i gir ve **İndir** düğmesine dokun. |
+| Bilgisayara al | Varsayılan klasör **İndirilenler → Wi-Fi Paylaş**. İstersen **Klasör seç** ile değiştir. Telefonda QR kodu okut, PIN’i gir, dosyaları seçip gönder. Aynı adlı dosyalar numaralandırılır. |
+| Telefondan telefona | Gönderen telefon ilk QR kod ve PIN ile dosyaları yükler. Alıcı, gönderen telefonun veya bilgisayarın ekranındaki **yeni** QR kodu okutur ve **yeni** PIN’i girer. Bilgisayardaki geçici kopya paylaşım kapanınca silinir. |
+
+Telefondan tek seferde en fazla 100 dosya ve toplam 4 GB gönderebilirsin. Bilgisayara gelenler ayrı ayrı kaydedilir. Telefona birden fazla dosya gönderildiğinde tek ZIP iner. Tek dosya orijinal içeriğiyle iletilir.
+
+Aktarım tamamlandığında paylaşım kapanır. **Paylaşımı kapat** düğmesiyle de istediğin an durdurabilirsin. Varsayılan süre 15 dakikadır ve iki telefon arasındaki aktarımın her iki adımını kapsar. Süre dolarsa devam eden aktarım da kesilir.
 
 ## Hangi modu seçmeliyim?
 
@@ -24,7 +29,7 @@ Gönderim tamamlandığında paylaşım kapanır. **Paylaşımı kapat** düğme
 | Kolay mod (varsayılan) | HTTP kullanır. **PIN ve dosya şifrelenmeden iletilir.** Yalnızca güvendiğin ağlarda, hassas olmayan dosyalar için kullan. |
 | Güvenli mod | HTTPS kullanır. Her paylaşımda geçici, kendinden imzalı bir sertifika oluşturur. Alıcıdaki SHA-256 parmak izini **Sertifika bilgisi** ekranındaki değerle karşılaştır. Doğrulayamıyorsan PIN girme. |
 
-Her iki modda da tek dosya paylaşılır. Bağlantı tek kullanımlıktır. Beş yanlış PIN girilirse paylaşım kapanır. Açık paylaşımın QR kodunu veya PIN’ini herkese açık yerlerde yayımlama.
+Her bağlantıyı doğru PIN’i ilk giren cihaz kullanır. Bilgisayarda ayrıca onay istenmez. Aldığın dosyaları açmadan önce kaynağını kontrol et. Beş yanlış PIN girilirse paylaşım kapanır. Açık paylaşımın QR kodunu veya PIN’ini herkese açık yerlerde yayımlama.
 
 ## İndirdiğin dosyayı doğrula
 
@@ -44,7 +49,7 @@ Windows’ta PowerShell ile proje klasöründe çalıştır.
 
 İlk derlemede betik [QRCoder 1.7.0](https://www.nuget.org/packages/QRCoder/1.7.0) paketini NuGet’ten alır, SHA-256 değerini doğrular ve kütüphaneyi tek bir `WiFiPaylas.exe` dosyasına gömer. QR kodlar bilgisayarda oluşturulur. [QRCoder lisansı](LICENSE-QRCoder.txt)
 
-İki modun aktarım testlerini çalıştırmak için özel IPv4 adresi olan bir yerel ağa bağlan. Testler geçici bir örnek dosya paylaşır. Oluşan test ekran görüntüleri yerel ağ adresi ve geçici PIN içerebilir.
+İki modun aktarım testlerini çalıştırmak için özel IPv4 adresi olan bir yerel ağa bağlan. Testler otomatik oluşturulan örnek verilerle üç aktarım yönünü, PIN kontrollerini, dosya adlarını ve ZIP içeriğini sınar. Oluşan test ekran görüntüleri yerel ağ adresi ve geçici PIN içerebilir.
 
 ```powershell
 .\Build.ps1 -Test

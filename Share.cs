@@ -45,34 +45,41 @@ public sealed partial class Share : IDisposable {
     readonly object gate=new object(), io=new object();
     readonly HashSet<TcpClient> clients=new HashSet<TcpClient>();
     readonly Lan lan;
-    readonly FileStream file;
-    readonly string route, disposition;
-    readonly long size;
+    FileStream file;
+    string disposition, root;
+    long size;
+    public volatile int Percent;
+    readonly TransferMode mode;
+    readonly string folder;
     TcpListener listener;
     volatile bool stopped;
-    public string Url {get;private set;}
     public volatile string State="İndirme bekleniyor";
     public int Sending { get { return Interlocked.CompareExchange(ref sending,0,0); } }
     int sending;
     long sentPrefix;
 
     public bool Secure {get;private set;}
-    public Share(string path,Lan network,TimeSpan duration,bool secure) {
-        if(duration<=TimeSpan.Zero || duration>TimeSpan.FromHours(1)) throw new ArgumentOutOfRangeException("duration");
-        Secure=secure;
-        cookie=(Secure?"__Host-transfer=":"local-transfer=")+Token();
-        lan=network;
-        var token=new byte[16];
-        using(var rng=RandomNumberGenerator.Create()) rng.GetBytes(token);
-        route="/"+Convert.ToBase64String(token).TrimEnd('=').Replace('+','-').Replace('/','_');
-        ticket=route+"/d/"+Token();
-        string name=Path.GetFileName(path);
+    public Share(string path,Lan network,TimeSpan duration,bool secure)
+        : this(TransferMode.Send,new[]{path},null,network,duration,secure) {}
+    void SetDownload(FileStream source,string name) {
+        file=source;
+        size=file.Length;
         string ascii=new string(name.Select(c=>c>=' ' && c<127 && c!='"' && c!='\\' && c!='%' ? c:'_').ToArray());
         disposition="attachment; filename=\""+ascii+"\"; filename*=UTF-8''"+Uri.EscapeDataString(name);
-        file=File.Open(path,FileMode.Open,FileAccess.Read,FileShare.Read);
+    }
+    public Share(TransferMode direction,string[] paths,string destination,Lan network,TimeSpan duration,bool secure,FileStream archive=null) {
+        if(duration<=TimeSpan.Zero || duration>TimeSpan.FromHours(1)) throw new ArgumentOutOfRangeException("duration");
+        Secure=secure;
+        lan=network;
+        mode=direction;
         try {
-            size=file.Length;
-            Pin=NewPin();
+            if(mode==TransferMode.Send) {
+                if(paths.Length==1) SetDownload(OpenLocal(paths[0]),Path.GetFileName(paths[0]));
+                else SetDownload(archive??Pack(paths,CancellationToken.None),"WiFiPaylas.zip");
+            } else {
+                if(mode==TransferMode.Receive) folder=LocalFolder(destination);
+                State="Gönderen telefon bekleniyor";
+            }
             if(Secure) {
                 certificate=Issue(network.Ip);
                 using(var sha=SHA256.Create()) Fingerprint=BitConverter.ToString(sha.ComputeHash(certificate.RawData)).Replace("-",":");
@@ -85,7 +92,8 @@ public sealed partial class Share : IDisposable {
                 listener.ExclusiveAddressUse=true;
                 listener.Start(12);
             }
-            Url=(Secure?"https://":"http://")+listener.LocalEndpoint+route;
+            root=(Secure?"https://":"http://")+listener.LocalEndpoint;
+            current=new Access(root,Secure,mode!=TransferMode.Send);
             Until=DateTime.UtcNow.Add(duration);
             lifetime=new Timer(delegate { Finish("Süre doldu. Paylaşım kapandı."); },null,duration,Timeout.InfiniteTimeSpan);
             var t=new Thread(Accept); t.IsBackground=true; t.Start();
@@ -148,6 +156,7 @@ public sealed partial class Share : IDisposable {
     void Handle(object arg) {
         var client=(TcpClient)arg;
         bool sendingNow=false,complete=false;
+        string received=null;
         Stream stream=null;
         try {
             client.ReceiveTimeout=8000; client.SendTimeout=30000;
@@ -163,7 +172,21 @@ public sealed partial class Share : IDisposable {
             if(req.Length!=3 || Field(lines,"Host")!=new Uri(Url).Authority || stopped || DateTime.UtcNow>=Until) {
                 Empty(stream,"404 Not Found"); return;
             }
-            if(!Authorize(stream,lines,req,ip)) return;
+            var session=current;
+            if(!Authorize(stream,lines,req,ip,session)) return;
+            if(session.Upload) {
+                if(req[0]=="HEAD") {Empty(stream,"200 OK");return;}
+                if(req[0]=="GET") {UploadPage(stream,session);return;}
+                lock(gate) {
+                    if(current==session && !stopped && Interlocked.CompareExchange(ref sending,1,0)==0) sendingNow=true;
+                }
+                if(!sendingNow) {Empty(stream,"409 Conflict");return;}
+                client.ReceiveTimeout=30000;
+                lock(io) {
+                    if(!stopped) Upload(stream,lines,session,ref received);
+                }
+                return;
+            }
             long start=0,end=size-1;
             string range=lines.FirstOrDefault(s=>s.StartsWith("Range:",StringComparison.OrdinalIgnoreCase));
             bool partial=range!=null && req[0]=="GET";
@@ -198,7 +221,8 @@ public sealed partial class Share : IDisposable {
                 stream.Write(block,0,count);
                 pos+=count;
                 sentPrefix=Math.Max(sentPrefix,pos);
-                State="Gönderiliyor  ·  %"+(int)(100.0*(pos-start)/(end-start+1));
+                Percent=(int)(100.0*pos/size);
+                State="Gönderiliyor  ·  %"+Percent;
             }
             if(pos>end && !stopped) {
                 stream.Flush();
@@ -206,20 +230,25 @@ public sealed partial class Share : IDisposable {
                 State=complete?"Dosya gönderildi":"Kısmi aktarım";
             }
         } catch(Exception ex) {
-            if(!(ex is System.ComponentModel.Win32Exception || ex is CryptographicException || ex is AuthenticationException || ex is IOException || ex is SocketException || ex is InvalidOperationException || ex is ObjectDisposedException)) throw;
+            if(!(ex is UnauthorizedAccessException || ex is System.ComponentModel.Win32Exception || ex is CryptographicException || ex is AuthenticationException || ex is IOException || ex is SocketException || ex is InvalidOperationException || ex is ObjectDisposedException)) throw;
             if(sendingNow && !stopped) State="Aktarım kesildi. Yeniden deneyebilirsin.";
         } finally {
             try { if(stream!=null) stream.Dispose(); } catch(IOException) {} catch(ObjectDisposedException) {}
+            if(received!=null) complete=true;
             if(sendingNow && !complete) Interlocked.Exchange(ref sending,0);
             lock(gate) clients.Remove(client);
             client.Close();
             if(complete) {
-                Finish("Dosya gönderildi. Tek kullanımlık bağlantı kapandı.");
+                Finish(received??"Dosya gönderildi. Tek kullanımlık bağlantı kapandı.");
                 Interlocked.Exchange(ref sending,0);
             }
         }
     }
-    public void Dispose() {Finish("Paylaşım kapandı. Eski bağlantı artık geçersiz.");}
+    public void Dispose() {
+        Finish("Paylaşım kapandı. Eski bağlantı artık geçersiz.");
+        // Wait for pending staging-file cleanup even when the timer closed the listener first.
+        lock(io) {}
+    }
     void Finish(string why) {
         lock(gate) {
             if(stopped) return;
@@ -229,7 +258,7 @@ public sealed partial class Share : IDisposable {
             if(listener!=null) listener.Stop();
             foreach(var c in clients) c.Close();
         }
-        lock(io) file.Dispose();
+        lock(io) if(file!=null) file.Dispose();
         if(certificate!=null) certificate.Dispose();
     }
 }

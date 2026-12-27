@@ -42,7 +42,7 @@ $ico.Write([int]22)
 $ico.Write($bytes)
 $ico.Close()
 $fx="$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
-$opts=@('/nologo','/codepage:65001','/optimize+','/win32icon:logo.ico','/r:System.Xaml.dll',"/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:lib\QRCoder.dll','/res:lib\QRCoder.dll,QRCoder.dll','/res:Window.xaml,Window.xaml','/res:logo.png,logo.png','/res:LICENSE-QRCoder.txt,LICENSE-QRCoder.txt','App.cs','Share.cs','Secure.cs')
+$opts=@('/nologo','/codepage:65001','/optimize+','/win32icon:logo.ico','/r:System.Xaml.dll',"/r:$fx\WPF\PresentationFramework.dll","/r:$fx\WPF\PresentationCore.dll","/r:$fx\WPF\WindowsBase.dll",'/r:lib\QRCoder.dll','/res:lib\QRCoder.dll,QRCoder.dll','/res:Window.xaml,Window.xaml','/res:logo.png,logo.png','/res:LICENSE-QRCoder.txt,LICENSE-QRCoder.txt','App.cs','Share.cs','Secure.cs','Transfers.cs','/res:Mobile.html,Mobile.html','/r:System.IO.Compression.dll','/r:System.Windows.Forms.dll','/r:System.Drawing.dll')
 & "$fx\csc.exe" /target:winexe /out:WiFiPaylas.exe @opts
 if ($LASTEXITCODE -ne 0) {throw "Build failed"}
 if ($Test) {

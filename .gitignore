@@ -1,0 +1,21 @@
+# Local build and test output
+/lib/
+/.dotnet/
+/.vs/
+/.vscode/
+*.exe
+*.dll
+*.pdb
+*.zip
+*.nupkg
+*.log
+*.bin
+/*.png
+/*.ico
+/BrowserCheck.cs
+/release/
+/local/
+*.pfx
+*.cer
+*.key
+.env*

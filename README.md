@@ -2,7 +2,7 @@
 
 Aynı yerel ağda bilgisayardan telefona, telefondan bilgisayara veya iki telefon arasında dosya aktar. Telefonda QR kodu okut ve altı haneli PIN’i gir. Telefona uygulama kurman gerekmez. **Üç seçenekte de Windows bilgisayar açık kalır.** Dosyalar buluta yüklenmez.
 
-**[Windows için indir · WiFiPaylas.exe](https://github.com/omer6167/WiFiPaylas/releases/latest/download/WiFiPaylas.exe)** &nbsp; · &nbsp; [Sürümler ve SHA-256](https://github.com/omer6167/WiFiPaylas/releases) &nbsp; · &nbsp; [Kullanım kılavuzu](KULLANIM.md)
+**[Windows için indir · WiFiPaylas.exe](https://github.com/omer6167/WiFiPaylas/releases/latest/download/WiFiPaylas.exe)** &nbsp; · &nbsp; [Sürümler ve SHA-256](https://github.com/omer6167/WiFiPaylas/releases) &nbsp; · &nbsp; [Kullanım kılavuzu](KULLANIM.md) &nbsp; · &nbsp; [V4 Web yol haritası](ROADMAP.md)
 
 Wi-Fi Paylaş ücretsiz ve [MIT lisanslı](LICENSE) bir Windows uygulamasıdır. İndirmek için GitHub hesabı veya kurulum gerekmez. Bilgisayarda .NET Framework 4.8 veya üzeri, telefonlarda güncel bir tarayıcı gerekir.
 

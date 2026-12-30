@@ -19,3 +19,6 @@
 *.cer
 *.key
 .env*
+
+# Local Harness records
+/.harness/

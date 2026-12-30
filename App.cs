@@ -17,7 +17,7 @@ using System.Threading;
 
 [assembly:AssemblyTitle("Wi-Fi Paylaş")]
 [assembly:AssemblyProduct("Wi-Fi Paylaş")]
-[assembly:AssemblyVersion("3.0.0.0")]
+[assembly:AssemblyVersion("3.0.1.0")]
 public class MainApp {
     public Window win;
     public Share server;

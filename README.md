@@ -58,4 +58,4 @@ Windows’ta PowerShell ile proje klasöründe çalıştır.
 
 ## Lisans
 
-Bu yazılım [PolyForm Noncommercial 1.0.0](LICENSE) lisansıyla sunulur. Kişisel ve ticari olmayan amaçlarla kullanabilir, değiştirebilir ve paylaşabilirsin. Ticari kullanım bu lisansın kapsamında değildir, önce izin iste. Paylaşırken lisans metnini ve telif bildirimini koru. 3.0.0 ve önceki sürümler MIT lisansıyla yayımlanmıştı. [QRCoder’ın lisans bildirimi](LICENSE-QRCoder.txt) ayrıca geçerlidir.
+Bu yazılım [PolyForm Noncommercial 1.0.0](LICENSE) lisansıyla sunulur. Kişisel ve ticari olmayan amaçlarla kullanabilir, değiştirebilir ve paylaşabilirsin. Ticari kullanım bu lisansın kapsamında değildir, önce izin iste. Paylaşırken lisans metnini ve telif bildirimini koru. Bu lisans 3.0.1 sürümüyle başlar. 3.0.0 MIT lisansıyla yayımlanmıştı. [QRCoder’ın lisans bildirimi](LICENSE-QRCoder.txt) ayrıca geçerlidir.
